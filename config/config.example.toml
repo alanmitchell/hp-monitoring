@@ -113,6 +113,55 @@ cycle_seconds = 30
 #deadband = 0.1
 #location = "return water pipe"
 
+# Continental Control Systems WattNode Modbus power meter (WNC-3D-240-MB) on a
+# USB-to-RS485 adapter. Each channel names one of the meter's registers:
+# PowerSum (W), VoltAB (V), PowerFactorA, CurrentA (A), EnergySum (kWh), Freq
+# and the others listed in src/heatpump/sensors/devices/wattnode.py.
+#   port       find it with: ls /dev/serial/by-id/
+#   address    the meter's Modbus address, set by its DIP switches 1-7 (default 1)
+#   baud       9600 (default, DIP switch 8 off) or 19200 (switch 8 on)
+#   configure  meter settings, checked each time the port is opened and written
+#              to the meter only if it holds something else
+#     CtAmps       the rated amps printed on the current transformer. The meter
+#                  is shipped set to 5, so this must be set.
+#     PhaseOffset  180 for a 240 V split-phase supply, so VoltAB is right
+#     Averaging    0 = each reading covers 1 second, 1 = 5 seconds (the meter's
+#                  default), 2 = 20 seconds, 3 = 60 seconds
+# With 240 V, no neutral and one CT (on phase A), the meter sees only the 120 V
+# from line A to ground and so reports half the power and energy: hence "x * 2".
+# Voltage, power factor and current need no correction. (Doubling is right for
+# a split-phase 240 V supply, not for 208 V from a three-phase supply.)
+# CtAmps = 30 below is a placeholder. More in the README.
+#[sensors.devices.wattnode]
+#driver = "wattnode"
+#period = 1
+#port = "/dev/serial/by-id/usb-FTDI_USB-RS485_Cable_XXXXXXXX-if00-port0"
+#address = 1
+#configure = { CtAmps = 30, PhaseOffset = 180 }
+#
+#[sensors.devices.wattnode.channels.hp_power]
+#register = "PowerSum"
+#transform = "x * 2"
+#unit = "W"
+#deadband = 10
+#description = "Heat pump electrical power (WattNode)"
+#
+#[sensors.devices.wattnode.channels.hp_volts]
+#register = "VoltAB"
+#unit = "V"
+#deadband = 0.5
+#
+#[sensors.devices.wattnode.channels.hp_power_factor]
+#register = "PowerFactorA"
+#deadband = 0.01
+#
+## The meter's own running total, so energy sums do not depend on the sampling
+#[sensors.devices.wattnode.channels.hp_energy]
+#register = "EnergySum"
+#transform = "x * 2"
+#unit = "kWh"
+#deadband = 0
+
 # ---------------------------------------------------------------------------
 # hp-camera
 # ---------------------------------------------------------------------------

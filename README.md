@@ -327,6 +327,67 @@ Drivers so far:
   SUBSYSTEMS=="usb", ACTION=="add", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="0b15", GROUP="plugdev", MODE="0666"
   ```
 
+- `wattnode`: Continental Control Systems WattNode Modbus power meter
+  (WNC-3D-240-MB) on a USB-to-RS485 adapter. Each channel names one of the
+  meter's floating-point registers (`register = "PowerSum"`, `"VoltAB"`,
+  `"PowerFactorA"`, `"CurrentA"`, `"EnergySum"` ...; the list is at the top of
+  `src/heatpump/sensors/devices/wattnode.py`). Needs `uv sync --all-extras`.
+  A commented-out example is in `config/config.example.toml`. Written from the
+  meter's manual (revision 1.18c) and tested against a simulated meter only.
+
+  Before it will answer:
+
+  - Set the meter's Modbus address with DIP switches 1 to 7 (the example uses
+    address 1: switch 1 on, the rest off) and leave switch 8 off for 9600 baud.
+  - Wire the adapter's A-/B+ pair to the meter's A- and B+ terminals, plus the
+    common terminal if the adapter has one. If nothing answers, swap A and B:
+    adapters do not agree on the labels.
+  - The user running `hp-sensors` must be in the `dialout` group to open the
+    port (`deploy/README.md`).
+
+  Meter settings are made from the config file with the device's `configure`
+  table, for example `configure = { CtAmps = 30, PhaseOffset = 180 }`. Each time
+  the port is opened the driver reads these from the meter and writes any that
+  differ (it prints a line when it does). Two matter here:
+
+  - `CtAmps`: the rated amps of the current transformer. The meter is shipped
+    set to 5, and every power, current and energy value scales with it.
+  - `PhaseOffset = 180`: the meter works out the line-to-line voltage from the
+    two line-to-ground voltages, and its default of 120 degrees is for
+    three-phase power. On a 240 V split-phase supply, `VoltAB` is only right
+    with 180.
+
+  **240 V, no neutral, one CT** (the heat pump's arrangement): lines to the
+  meter's phase A and phase B voltage terminals, the CT on the phase A line and
+  the phase A CT input. The manual recommends also joining the meter's N
+  terminal to its ground terminal for accuracy. The meter multiplies the
+  current by the 120 V between line A and ground, so it reports **half** the
+  real power and energy. The example config doubles them with
+  `transform = "x * 2"`, which is what the maker advises (the other way is to
+  set `CtAmps` to twice the CT's rating, but then the current reads double).
+  `VoltAB`, `PowerFactorA` and `CurrentA` need no correction. Use
+  `PowerFactorA`, not `PowerFactorAvg`. A check once it runs:
+  power should be close to `VoltAB` x `CurrentA` x `PowerFactorA`. If the power
+  is negative, the CT is on backwards.
+
+  Doubling assumes a split-phase 240 V supply, where line A to ground is
+  exactly half of, and in step with, the line-to-line voltage. On 208 V taken
+  from two legs of a three-phase supply it is not correct, and neither is
+  `PowerFactorA`.
+
+  The example config has `CtAmps = 30` only as a placeholder: put in the
+  rating of the CT actually fitted. The example also logs `EnergySum`, the
+  meter's own running kWh total, so energy sums do not depend on the sampling.
+
+  Sources: the
+  [WattNode Modbus manual, rev 1.18c](https://ctlsys.com/wp-content/uploads/2016/10/WNC-Modbus-Manual-V18c.pdf)
+  (registers, serial settings, wiring), and the maker's notes
+  [Can I measure a 240 VAC two-wire (no neutral) U.S. residential circuit with one CT?](https://ctlsys.com/?p=12310)
+  and [Measuring 240 VAC Residential with One Current Transformer](https://ctlsys.com/?p=12147).
+
+  The meter measures once a second and by default reports the average of the
+  last 5 seconds. Add `Averaging = 0` to `configure` for 1-second values.
+
 ### Transforms
 
 A channel's `transform` setting is a formula that turns the raw reading into the

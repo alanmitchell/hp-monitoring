@@ -358,11 +358,26 @@ Agreed with Alan. Step 1 is built and tested; drivers follow.
   dataclasses, no pydantic). Channel names are unique across devices and are
   registered in the `sensors` table automatically.
 - **Serial ports** must be named by `/dev/serial/by-id/...`, never `ttyUSB0`.
-- **Modbus**: `modbus_master.py` for the WattNode; a separate hand-written
+- **Modbus**: `sensors/modbus.py` holds the frame code (CRC, requests, decoding;
+  no I/O) and `ModbusMaster`, hand-written on pyserial. Still to do: a separate
   `modbus_listen.py` for the controller (pair each request with its response,
-  find frames by CRC, never transmit), sharing decoding code. Before the
+  find frames by CRC, never transmit), using the same frame code. Before the
   listener, write a capture tool to discover serial settings and registers.
-  Log the WattNode's cumulative energy register so energy totals stay exact.
+- **WattNode** (`devices/wattnode.py`, built 2026-11-28): a WNC-3D-240-MB,
+  240 V with no neutral, lines on voltage terminals A and B, one CT on phase A.
+  Each channel names a float `register` from the manual (rev 1.18c; low word
+  first, 9600 N81, address from DIP switches). One read per register block in
+  use (1001-1034, 1101-1182). The device's `configure` table sets meter
+  registers on open, writing only values that differ; `CtAmps` (shipped as 5)
+  and `PhaseOffset = 180` (needed for `VoltAB`) must be set. With one CT the
+  meter reports half the power and energy, so the example config has
+  `transform = "x * 2"` on those channels (the maker's advice). Alan asked for
+  power, line-to-line voltage and power factor (`PowerSum`, `VoltAB`,
+  `PowerFactorA`); the example also logs `EnergySum` so energy totals stay
+  exact. Tested against a simulated meter (fake serial class and a pty), never
+  on the real meter. The CT's rated amps are not known here (`CtAmps = 30` in
+  the example is a placeholder). Doubling assumes split-phase 240 V, which is
+  not confirmed with Alan. Wiring and set-up steps are in the README.
 
 - **Transforms** (`sensors/transform.py`, decided 2026-11-15): a channel's
   `transform` is a formula applied between the driver and the change filter, so
@@ -400,8 +415,8 @@ Agreed with Alan. Step 1 is built and tested; drivers follow.
 2. ~~DG-700 driver~~ (written from Alan's sample script and tested against a simulated gauge; not yet run on the real gauge)
 3. ~~RTD driver~~ (`devices/max31865_mcp2222.py`, 2026-11-28; replaces the
    planned stream driver. Run on the real boards on the development machine,
-   not yet on the mini-PC or through `hp-db`.) Modbus master driver for the
-   WattNode is still to do
+   not yet on the mini-PC or through `hp-db`.) ~~Modbus master driver for the
+   WattNode~~ (`devices/wattnode.py`, 2026-11-28; simulated meter only)
 4. ~~LabJack U3 driver~~ (tested against a simulated U3; not yet run on the real device)
 5. Heat pump controller: capture tool, then listener driver
 
