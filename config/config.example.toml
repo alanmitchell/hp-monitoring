@@ -86,6 +86,33 @@ cycle_seconds = 30
 #deadband = 0
 #transform = "1 - x"
 
+# MAX31865 RTD boards on the SPI bus of a Microchip MCP2222 USB bridge. One
+# channel per board, in degrees F. All boards are converted at the same moment.
+#   cs            which MCP2222 chip-select the board's CS is wired to:
+#                 0 = GP4, 1 = GP2, 2 = GP1, 3 = GP0
+#   rtd_nominal   100 for a PT100 (default), 1000 for a PT1000
+#   ref_resistor  the board's reference resistor: 430 (default) or 4300 ohms
+#   wires         2, 3 or 4 (default 4)
+#   filter_hz     mains frequency to reject, 50 or 60 (default 60)
+# A board that reports a fault (open or shorted RTD) or does not answer gives
+# a failed reading. Device setting serial_number picks one MCP2222 of several.
+#[sensors.devices.rtd]
+#driver = "max31865_mcp2222"
+#period = 1
+#report_together = true      # store supply and return together, as a matched pair
+#
+#[sensors.devices.rtd.channels.supply_temp]
+#cs = 0
+#unit = "degF"
+#deadband = 0.1
+#location = "supply water pipe"
+#
+#[sensors.devices.rtd.channels.return_temp]
+#cs = 1
+#unit = "degF"
+#deadband = 0.1
+#location = "return water pipe"
+
 # ---------------------------------------------------------------------------
 # hp-camera
 # ---------------------------------------------------------------------------

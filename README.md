@@ -291,6 +291,42 @@ Drivers so far:
   cd exodriver && sudo ./install.sh
   ```
 
+- `max31865_mcp2222`: MAX31865 RTD boards on the SPI bus of a Microchip MCP2222
+  USB bridge (the supply and return water temperatures). One channel per
+  board, in degrees F; each channel names the chip-select (`cs`) its board is
+  wired to. All boards are converted at the same moment. A board that reports
+  a fault or does not answer gives a failed reading for its channel. Needs
+  `uv sync --all-extras`, plus the two system steps from the Linux page of
+  Adafruit's MCP2222 guide, <https://learn.adafruit.com/adafruit-mcp2222-breakout/linux>
+  (the board itself is described at <https://learn.adafruit.com/adafruit-mcp2222-breakout>).
+
+  Install the system libraries the guide lists:
+
+  ```bash
+  sudo apt-get install libusb-1.0 libudev-dev
+  ```
+
+  These may not be needed for this driver: it uses only `pymcp2222`, which
+  loads its own copy of libusb from `.venv` (the `libusb-package` Python
+  package). That has not been tried on a machine without the system packages,
+  so install them anyway.
+
+  Then add a udev rule giving permission to open the USB device. This is the
+  guide's first rule, and the one in use on the development machine:
+
+  ```bash
+  echo 'SUBSYSTEM=="usb", ATTRS{idVendor}=="04d8", ATTR{idProduct}=="0b15", MODE="0666"' \
+    | sudo tee /etc/udev/rules.d/99-mcp2222.rules
+  ```
+
+  It takes effect the next time the MCP2222 is plugged in. If `hp-sensors`
+  then cannot open the device, the guide says to try this rule in the same
+  file instead (not tried here):
+
+  ```
+  SUBSYSTEMS=="usb", ACTION=="add", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="0b15", GROUP="plugdev", MODE="0666"
+  ```
+
 ### Transforms
 
 A channel's `transform` setting is a formula that turns the raw reading into the

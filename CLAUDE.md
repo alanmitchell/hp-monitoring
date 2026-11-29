@@ -324,7 +324,7 @@ Agreed with Alan. Step 1 is built and tested; drivers follow.
 | Energy Conservatory DG-700 pressure gauge | serial | polled | 10 s |
 | Heat pump controller | serial, own USB adapter | Modbus; probably **listen-only** on the controller-to-display link (not yet investigated) | 1 s |
 | WattNode power meter | serial, own USB adapter | Modbus, mini-PC is master | 1 s |
-| Adafruit CircuitPython board, 2 RTDs | serial | board streams supply/return pairs, both on one line | 1 s |
+| Microchip MCP2222 USB-to-SPI bridge, 2 MAX31865 RTD boards (replaced the CircuitPython board, 2026-11-28) | USB | polled; one-shot conversion of both boards at once | 1 s |
 
 ### Design
 
@@ -385,11 +385,23 @@ Agreed with Alan. Step 1 is built and tested; drivers follow.
   values hold for over a second, so polling is enough. Needs the Exodriver
   system library (not a Python package).
 
+- **RTDs** (`devices/max31865_mcp2222.py`, decided 2026-11-28): generic, one
+  channel per MAX31865 board, named by `cs` (0-3). Returns degrees F (Alan's
+  choice); no delta-T channel (Alan: not needed; a `transform` channel can add
+  one). Any fault bit or a board that does not answer gives a failed reading
+  for that channel only, printed once per change. One read of two boards takes
+  about 0.08 s. `pymcp2222` 1.0.1.7's `close()` always raises on Linux
+  (re-attaching a kernel driver); the driver ignores it and reopening works.
+  Needs a udev rule for USB access (README).
+
 ### Build order
 
 1. ~~Framework, fake device, change filter, writer with spool-and-replay~~ (done)
 2. ~~DG-700 driver~~ (written from Alan's sample script and tested against a simulated gauge; not yet run on the real gauge)
-3. RTD stream driver; Modbus master driver for the WattNode
+3. ~~RTD driver~~ (`devices/max31865_mcp2222.py`, 2026-11-28; replaces the
+   planned stream driver. Run on the real boards on the development machine,
+   not yet on the mini-PC or through `hp-db`.) Modbus master driver for the
+   WattNode is still to do
 4. ~~LabJack U3 driver~~ (tested against a simulated U3; not yet run on the real device)
 5. Heat pump controller: capture tool, then listener driver
 

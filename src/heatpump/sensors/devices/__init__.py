@@ -9,6 +9,7 @@ from heatpump.sensors.device import Device
 DRIVERS = {
     "dg700": "heatpump.sensors.devices.dg700:DG700",
     "labjack_u3": "heatpump.sensors.devices.labjack_u3:LabJackU3",
+    "max31865_mcp2222": "heatpump.sensors.devices.max31865_mcp2222:MAX31865MCP2222",
     "fake": "heatpump.sensors.devices.fake:FakeDevice",
 }
 
