@@ -375,8 +375,7 @@ Agreed with Alan. Step 1 is built and tested; drivers follow.
   power, line-to-line voltage and power factor (`PowerSum`, `VoltAB`,
   `PowerFactorA`); the example also logs `EnergySum` so energy totals stay
   exact. Tested against a simulated meter (fake serial class and a pty), never
-  on the real meter. The CT's rated amps are not known here (`CtAmps = 30` in
-  the example is a placeholder). Doubling assumes split-phase 240 V, which is
+  on the real meter. Alan set the example's `CtAmps` to 20 (2026-11-28). Doubling assumes split-phase 240 V, which is
   not confirmed with Alan. Wiring and set-up steps are in the README.
 
 - **Transforms** (`sensors/transform.py`, decided 2026-11-15): a channel's

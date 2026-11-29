@@ -131,13 +131,13 @@ cycle_seconds = 30
 # from line A to ground and so reports half the power and energy: hence "x * 2".
 # Voltage, power factor and current need no correction. (Doubling is right for
 # a split-phase 240 V supply, not for 208 V from a three-phase supply.)
-# CtAmps = 30 below is a placeholder. More in the README.
+# CtAmps must match the CT actually fitted. More in the README.
 #[sensors.devices.wattnode]
 #driver = "wattnode"
 #period = 1
 #port = "/dev/serial/by-id/usb-FTDI_USB-RS485_Cable_XXXXXXXX-if00-port0"
 #address = 1
-#configure = { CtAmps = 30, PhaseOffset = 180 }
+#configure = { CtAmps = 20, PhaseOffset = 180 }
 #
 #[sensors.devices.wattnode.channels.hp_power]
 #register = "PowerSum"

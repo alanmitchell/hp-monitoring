@@ -346,7 +346,7 @@ Drivers so far:
     port (`deploy/README.md`).
 
   Meter settings are made from the config file with the device's `configure`
-  table, for example `configure = { CtAmps = 30, PhaseOffset = 180 }`. Each time
+  table, for example `configure = { CtAmps = 20, PhaseOffset = 180 }`. Each time
   the port is opened the driver reads these from the meter and writes any that
   differ (it prints a line when it does). Two matter here:
 
@@ -375,7 +375,7 @@ Drivers so far:
   from two legs of a three-phase supply it is not correct, and neither is
   `PowerFactorA`.
 
-  The example config has `CtAmps = 30` only as a placeholder: put in the
+  The example config has `CtAmps = 20` (Alan's choice): it must match the
   rating of the CT actually fitted. The example also logs `EnergySum`, the
   meter's own running kWh total, so energy sums do not depend on the sampling.
 

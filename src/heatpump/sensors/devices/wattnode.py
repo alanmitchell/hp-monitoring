@@ -17,7 +17,7 @@ Device settings:
     address    the meter's Modbus address, set by DIP switches 1-7 (default 1)
     baud       9600 (default; DIP switch 8 off) or 19200 (switch 8 on)
     parity     "N" (default) or "E" for a meter ordered with Option EP
-    configure  table of meter settings, e.g. { CtAmps = 30, PhaseOffset = 180 }.
+    configure  table of meter settings, e.g. { CtAmps = 20, PhaseOffset = 180 }.
                Each is read when the port is opened and written only if the
                meter holds a different value (the meter keeps them in flash
                memory). Names are in CONFIG_REGISTERS below.
