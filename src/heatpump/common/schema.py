@@ -105,7 +105,12 @@ CREATE TABLE config_history (
 );
 """
 
-MIGRATIONS = [V1, V2]
+V3 = """
+-- Frost scores are stored as the 'frost' sensor in readings, so this is unused
+DROP TABLE IF EXISTS image_metrics;
+"""
+
+MIGRATIONS = [V1, V2, V3]
 SCHEMA_VERSION = len(MIGRATIONS)
 
 
