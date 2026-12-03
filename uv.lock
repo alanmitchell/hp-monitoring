@@ -108,6 +108,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "duckdb" },
+    { name = "pymcp2222" },
     { name = "pytz" },
 ]
 
@@ -146,6 +147,7 @@ requires-dist = [
     { name = "opencv-python-headless", marker = "extra == 'frost'", specifier = ">=5.0.0.93" },
     { name = "pillow", marker = "extra == 'web'", specifier = ">=13.0.0" },
     { name = "plotly", marker = "extra == 'web'", specifier = ">=7.1.0" },
+    { name = "pymcp2222", specifier = ">=1.0.1.7" },
     { name = "pymcp2222", marker = "extra == 'sensors'", specifier = ">=1.0.1.7" },
     { name = "pyserial", marker = "extra == 'sensors'", specifier = ">=3.5" },
     { name = "pytz", specifier = ">=2026.6" },

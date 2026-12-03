@@ -8,6 +8,7 @@ dependencies = [
     # Pinned exactly: every machine that connects over Quack must run the same version.
     "duckdb==2.0.0",
     # DuckDB needs pytz to return TIMESTAMPTZ values to Python
+    "pymcp2222>=1.0.1.7",
     "pytz>=2026.6",
 ]
 
