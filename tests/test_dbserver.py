@@ -20,8 +20,9 @@ def test_migrate_creates_schema_and_is_repeatable():
     assert schema.migrate(con) == 0
     assert schema.migrate(con) == schema.SCHEMA_VERSION  # second run does nothing
     tables = {r[0] for r in con.execute("SELECT table_name FROM duckdb_tables()").fetchall()}
-    assert {"sensors", "calibrations", "readings", "images", "image_metrics",
+    assert {"sensors", "calibrations", "readings", "images",
             "mode_intervals", "readings_1min", "schema_info", "config_history"} <= tables
+    assert "image_metrics" not in tables
     con.execute("SELECT * FROM readings_cal")
 
 
@@ -35,6 +36,8 @@ def test_migrate_upgrades_an_older_database():
     assert schema.current_version(con) == schema.SCHEMA_VERSION
     con.execute("SELECT ts, source, content FROM config_history")
     assert con.execute("SELECT name FROM sensors").fetchall() == [("keep_me",)]
+    tables = {r[0] for r in con.execute("SELECT table_name FROM duckdb_tables()").fetchall()}
+    assert "image_metrics" not in tables
 
 
 def test_migrate_refuses_a_newer_database():

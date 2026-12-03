@@ -144,16 +144,6 @@ CREATE TABLE images (
     capture_ctx  VARCHAR                    -- 'defrost' | 'running' | 'idle' (what the scheduler believed)
 );
 
--- Frost measures, separate so several methods can coexist and be recomputed
-CREATE TABLE image_metrics (
-    image_id        BIGINT NOT NULL,
-    metric          VARCHAR NOT NULL,       -- 'frost_fraction', 'edge_density', ...
-    value           DOUBLE,
-    method_version  VARCHAR NOT NULL,
-    computed_at     TIMESTAMPTZ DEFAULT now(),
-    PRIMARY KEY (image_id, metric, method_version)
-);
-
 -- Derived: operating mode intervals, the key table for alignment
 CREATE TABLE mode_intervals (
     cycle_id   BIGINT,                      -- groups a heating run with its defrost
@@ -187,6 +177,10 @@ LEFT JOIN calibrations c
  AND r.ts >= c.valid_from
  AND (c.valid_to IS NULL OR r.ts < c.valid_to);
 ```
+
+`image_metrics` (frost measures per image) was in schema version 1 and is dropped
+by version 3 (2026-11-30): frost scores are the `frost` sensor in `readings`
+(section 13).
 
 Schema open points:
 
