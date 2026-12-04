@@ -27,7 +27,7 @@ PRESSURE_SENSOR = "coil_pressure"
 
 FAN_ON_PA = 20.0  # the fan is running at this pressure or more
 ZERO_PA = 23.0  # frost score 0 at this pressure or less
-FULL_PA = 80.0  # frost score 10 at this pressure or more
+FULL_PA = 80.0  # frost score 10 at this pressure; may get scores more than 10 if pressure is higher
 PERIOD = 15  # seconds between pressure scores, and the length of the averaging span
 # An image is scored unless the newest pressure reading before it shows the fan
 # running. A reading older than this says nothing (the pressure sensor is down).
@@ -41,7 +41,7 @@ HISTORY_START = datetime(2026, 11, 16, 22, 42, tzinfo=UTC)
 
 def pressure_to_frost(pa: float) -> float:
     """Frost score from the coil pressure with the fan running."""
-    return min(10.0, max(0.0, (pa - ZERO_PA) / (FULL_PA - ZERO_PA) * 10.0))
+    return max(0.0, (pa - ZERO_PA) / (FULL_PA - ZERO_PA) * 10.0)
 
 
 def sensor_id(con: duckdb.DuckDBPyConnection, name: str) -> int | None:

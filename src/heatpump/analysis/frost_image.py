@@ -74,7 +74,7 @@ def load_model() -> dict:
 
 
 def score_features(features: dict[str, float], model: dict | None = None) -> float:
-    """Frost score from `image_features` output, limited to 0 to 10."""
+    """Frost score from `image_features` output, can go above 10."""
     model = model or load_model()
     total = model["intercept"]
     for name, low, high, mean, scale, coef in zip(
@@ -84,7 +84,7 @@ def score_features(features: dict[str, float], model: dict | None = None) -> flo
         # Kept inside the range seen in training, where the straight-line fit holds
         x = min(high, max(low, features[name]))
         total += coef * (x - mean) / scale
-    return float(min(10.0, max(0.0, total)))
+    return float(max(0.0, total))
 
 
 def image_to_frost(path: Path) -> float | None:
